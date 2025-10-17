@@ -55,7 +55,9 @@ func TestAccProviderConfigure(t *testing.T) {
 	t.Run("can be configured to run anonymously", func(t *testing.T) {
 
 		config := `
-			provider "github" {}
+			provider "github" {
+				alias = "anonymous"
+			}
 		`
 
 		resource.Test(t, resource.TestCase{
@@ -77,6 +79,7 @@ func TestAccProviderConfigure(t *testing.T) {
 				provider "github" {
 					token = "%s"
 					insecure = true
+					alias = "insecure"
 				}`,
 			testToken,
 		)
@@ -100,8 +103,9 @@ func TestAccProviderConfigure(t *testing.T) {
 			provider "github" {
 				token = "%s"
 				owner = "%s"
+				alias = "%s"
 			}`,
-			testToken, testOwnerFunc(),
+			testToken, testOwnerFunc(), testOwnerFunc(),
 		)
 
 		resource.Test(t, resource.TestCase{
@@ -123,8 +127,9 @@ func TestAccProviderConfigure(t *testing.T) {
 			provider "github" {
 				token = "%s"
 				organization = "%s"
+				alias = "%s"
 			}`,
-			testToken, testOrganizationFunc(),
+			testToken, testOrganizationFunc(), testOrganizationFunc(),
 		)
 
 		resource.Test(t, resource.TestCase{
@@ -146,6 +151,7 @@ func TestAccProviderConfigure(t *testing.T) {
 			provider "github" {
 				token = "%s"
 				base_url = "%s"
+				alias = "ghes"
 			}`,
 			testToken, testBaseURLGHES,
 		)
@@ -170,8 +176,9 @@ func TestAccProviderConfigure(t *testing.T) {
 				token = "%s"
 				owner = "%s"
 				max_retries = 3
+				alias = "%s"
 			}`,
-			testToken, testOwnerFunc(),
+			testToken, testOwnerFunc(), testOwnerFunc(),
 		)
 
 		resource.Test(t, resource.TestCase{
