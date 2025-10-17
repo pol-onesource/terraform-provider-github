@@ -1,6 +1,7 @@
 package github
 
 import (
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
@@ -26,11 +27,16 @@ func TestAccGithubOrganizationWebhooksDataSource(t *testing.T) {
 
 		const resourceName = "data.github_organization_webhooks.test"
 		check := resource.ComposeTestCheckFunc(
-			resource.TestCheckResourceAttr(resourceName, "webhooks.#", "1"),
-			resource.TestCheckResourceAttr(resourceName, "webhooks.0.name", "web"),
-			resource.TestCheckResourceAttr(resourceName, "webhooks.0.url", "https://google.de/webhook"),
-			resource.TestCheckResourceAttr(resourceName, "webhooks.0.active", "true"),
-			resource.TestCheckResourceAttrSet(resourceName, "webhooks.0.id"),
+			resource.TestMatchTypeSetElemNestedAttrs(
+				resourceName,
+				"webhooks.*",
+				map[string]*regexp.Regexp{
+					"name":   regexp.MustCompile(`^web$`),
+					"url":    regexp.MustCompile(`^https://google.de/webhook$`),
+					"active": regexp.MustCompile(`^true$`),
+					"id":     regexp.MustCompile(`^[0-9]+$`),
+				},
+			),
 		)
 
 		testCase := func(t *testing.T, mode string) {
