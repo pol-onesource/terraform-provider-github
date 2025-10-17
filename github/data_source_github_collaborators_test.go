@@ -16,6 +16,11 @@ func TestAccGithubCollaboratorsDataSource_basic(t *testing.T) {
 	dsn := "data.github_collaborators.test"
 	repoName := fmt.Sprintf("tf-acc-test-collab-%s", acctest.RandString(5))
 
+	config, err := testAccCheckGithubCollaboratorsDataSourceConfig(repoName)
+	if err != nil {
+		t.Fatalf("failed to create config: %s", err)
+	}
+
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -23,7 +28,7 @@ func TestAccGithubCollaboratorsDataSource_basic(t *testing.T) {
 		Providers: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccCheckGithubCollaboratorsDataSourceConfig(repoName),
+				Config: config,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet(dsn, "collaborator.#"),
 					resource.TestCheckResourceAttr(dsn, "affiliation", "all"),
@@ -41,6 +46,11 @@ func TestAccGithubCollaboratorsDataSource_withPermission(t *testing.T) {
 	dsn := "data.github_collaborators.test"
 	repoName := fmt.Sprintf("tf-acc-test-collab-%s", acctest.RandString(5))
 
+	config, err := testAccCheckGithubCollaboratorsDataSourcePermissionConfig(repoName)
+	if err != nil {
+		t.Fatalf("failed to create config: %s", err)
+	}
+
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -48,7 +58,7 @@ func TestAccGithubCollaboratorsDataSource_withPermission(t *testing.T) {
 		Providers: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccCheckGithubCollaboratorsDataSourcePermissionConfig(repoName),
+				Config: config,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrSet(dsn, "collaborator.#"),
 					resource.TestCheckResourceAttr(dsn, "affiliation", "all"),
@@ -59,7 +69,12 @@ func TestAccGithubCollaboratorsDataSource_withPermission(t *testing.T) {
 	})
 }
 
-func testAccCheckGithubCollaboratorsDataSourceConfig(repo string) string {
+func testAccCheckGithubCollaboratorsDataSourceConfig(repo string) (string, error) {
+	testUser, err := OwnerOrOrgEnvDefaultFunc()
+	if err != nil {
+		return "", err
+	}
+
 	return fmt.Sprintf(`
 resource "github_repository" "test" {
   name = "%s"
@@ -69,9 +84,15 @@ data "github_collaborators" "test" {
   owner      = "%s"
   repository = "${github_repository.test.name}"
 }
-`, repo, testOwner)
+`, repo, testUser), nil
 }
-func testAccCheckGithubCollaboratorsDataSourcePermissionConfig(repo string) string {
+
+func testAccCheckGithubCollaboratorsDataSourcePermissionConfig(repo string) (string, error) {
+	testUser, err := OwnerOrOrgEnvDefaultFunc()
+	if err != nil {
+		return "", err
+	}
+
 	return fmt.Sprintf(`
 resource "github_repository" "test" {
   name = "%s"
@@ -82,5 +103,5 @@ data "github_collaborators" "test" {
   repository = "${github_repository.test.name}"
   permission = "admin"
 }
-`, repo, testOwner)
+`, repo, testUser), nil
 }
