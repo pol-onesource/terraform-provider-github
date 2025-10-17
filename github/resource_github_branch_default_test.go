@@ -2,6 +2,7 @@ package github
 
 import (
 	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/acctest"
@@ -92,6 +93,13 @@ func TestAccGithubBranchDefault(t *testing.T) {
 			),
 		)
 
+		postConfig := regexp.MustCompile(
+			`branch *= *github_branch\.test\.branch`,
+		).ReplaceAllString(
+			config,
+			`branch = "main"`,
+		)
+
 		testCase := func(t *testing.T, mode string) {
 			resource.Test(t, resource.TestCase{
 				PreCheck:  func() { skipUnlessMode(t, mode) },
@@ -100,6 +108,9 @@ func TestAccGithubBranchDefault(t *testing.T) {
 					{
 						Config: config,
 						Check:  check,
+					},
+					{
+						Config: postConfig,
 					},
 				},
 			})
