@@ -1,7 +1,7 @@
 # NOTE: There are errors when using the following syntax. See links for details.
 # /cc https://github.com/hashicorp/terraform/issues/23529
 # /cc https://github.com/hashicorp/terraform/issues/4149
-# /cc https://github.com/integrations/terraform-provider-github/issues/500
+# /cc https://github.com/pol-onesource/terraform-provider-github/issues/500
 # 
 # data "github_team" "writers" {
 #   slug = "writer-team"
