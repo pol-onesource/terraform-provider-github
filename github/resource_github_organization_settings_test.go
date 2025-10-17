@@ -10,6 +10,9 @@ import (
 func TestAccGithubOrganizationSettings(t *testing.T) {
 	t.Run("creates organization settings without error", func(t *testing.T) {
 
+		// Updated public and internal repo creation to false and true respectively
+		// as that's enforced on our org. May need to be updated for orgs that can't
+		// create internal repos.
 		config := `
 		resource "github_organization_settings" "test" {
 			billing_email = "test@example.com"
@@ -24,9 +27,9 @@ func TestAccGithubOrganizationSettings(t *testing.T) {
 			has_repository_projects = true
 			default_repository_permission = "read"
 			members_can_create_repositories = true
-			members_can_create_public_repositories = true
+			members_can_create_public_repositories = false
 			members_can_create_private_repositories = true
-			members_can_create_internal_repositories = false
+			members_can_create_internal_repositories = true
 			members_can_create_pages = true
 			members_can_create_public_pages = true
 			members_can_create_private_pages = true
@@ -77,12 +80,19 @@ func TestAccGithubOrganizationSettings(t *testing.T) {
 		updatedCompany := "Test Company 2"
 		updatedBlog := "https://test2.com"
 
+		// Updated public and internal repo creation to false and true respectively
+		// as that's enforced on our org. May need to be updated for orgs that can't
+		// create internal repos.
 		configs := map[string]string{
 			"before": fmt.Sprintf(`
 			resource "github_organization_settings" "test" {
 				billing_email = "%s"
 				company = "%s"
 				blog = "%s"
+
+				members_can_create_public_repositories = false
+				members_can_create_private_repositories = true
+				members_can_create_internal_repositories = true
 				}`, billingEmail, company, blog),
 
 			"after": fmt.Sprintf(`
@@ -90,6 +100,10 @@ func TestAccGithubOrganizationSettings(t *testing.T) {
 				billing_email = "%s"
 				company = "%s"
 				blog = "%s"
+
+				members_can_create_public_repositories = false
+				members_can_create_private_repositories = true
+				members_can_create_internal_repositories = true
 				}`, updatedBillingEmail, updatedCompany, updatedBlog),
 		}
 		checks := map[string]resource.TestCheckFunc{
@@ -137,11 +151,18 @@ func TestAccGithubOrganizationSettings(t *testing.T) {
 		company := "Test Company"
 		blog := "https://example.com"
 
+		// Updated public and internal repo creation to false and true respectively
+		// as that's enforced on our org. May need to be updated for orgs that can't
+		// create internal repos.
 		config := fmt.Sprintf(`
 		resource "github_organization_settings" "test" {
 			billing_email = "%s"
 			company = "%s"
 			blog = "%s"
+
+			members_can_create_public_repositories = false
+			members_can_create_private_repositories = true
+			members_can_create_internal_repositories = true
 			}`, billingEmail, company, blog)
 
 		check := resource.ComposeTestCheckFunc(
