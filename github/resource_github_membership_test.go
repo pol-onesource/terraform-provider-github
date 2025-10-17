@@ -22,7 +22,7 @@ func TestAccGithubMembership_basic(t *testing.T) {
 	var membership github.Membership
 	rn := "github_membership.test_org_membership"
 
-	resource.ParallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { testAccPreCheck(t) },
 		Providers:    testAccProviders,
 		CheckDestroy: testAccCheckGithubMembershipDestroy,
@@ -35,9 +35,10 @@ func TestAccGithubMembership_basic(t *testing.T) {
 				),
 			},
 			{
-				ResourceName:      rn,
-				ImportState:       true,
-				ImportStateVerify: true,
+				ResourceName:            rn,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"downgrade_on_destroy"},
 			},
 		},
 	})
@@ -54,7 +55,7 @@ func TestAccGithubMembership_downgrade(t *testing.T) {
 	var membership github.Membership
 	rn := "github_membership.test_org_membership"
 
-	resource.ParallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { testAccPreCheck(t) },
 		Providers:    testAccProviders,
 		CheckDestroy: testAccCheckGithubMembershipDestroy,
@@ -111,9 +112,10 @@ func TestAccGithubMembership_caseInsensitive(t *testing.T) {
 				),
 			},
 			{
-				ResourceName:      rn,
-				ImportState:       true,
-				ImportStateVerify: true,
+				ResourceName:            rn,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"downgrade_on_destroy"},
 			},
 		},
 	})
@@ -225,8 +227,9 @@ func testAccGithubMembershipConfig(username string) string {
   resource "github_membership" "test_org_membership" {
     username = "%s"
     role = "member"
+		downgrade_on_destroy = %t
   }
-`, username)
+`, username, false)
 }
 
 func testAccGithubMembershipConfigDowngradable(username string) string {
