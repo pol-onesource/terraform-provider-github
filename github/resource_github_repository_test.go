@@ -600,7 +600,25 @@ func TestAccGithubRepositories(t *testing.T) {
 				name               = "tf-acc-test-destroy-%[1]s"
 				auto_init          = true
 				archive_on_destroy = true
-				archived           = false
+			}
+		`, randomID)
+
+		dataConfig := fmt.Sprintf(`
+			data "github_repository" "test" {
+				name               = "tf-acc-test-destroy-%[1]s"
+			}
+		`, randomID)
+
+		reimportConfig := fmt.Sprintf(`
+			resource "github_repository" "test" {
+				name               = "tf-acc-test-destroy-%[1]s"
+				auto_init          = true
+				archive_on_destroy = false
+			}
+
+			import {
+			  to = resource.github_repository.test
+				id = "tf-acc-test-destroy-%[1]s"
 			}
 		`, randomID)
 
@@ -613,7 +631,7 @@ func TestAccGithubRepositories(t *testing.T) {
 			),
 			"after": resource.ComposeTestCheckFunc(
 				resource.TestCheckResourceAttr(
-					"github_repository.test", "archived",
+					"data.github_repository.test", "archived",
 					"true",
 				),
 			),
@@ -629,10 +647,16 @@ func TestAccGithubRepositories(t *testing.T) {
 						Check:  checks["before"],
 					},
 					{
-						Config: strings.Replace(config,
-							`archived           = false`,
-							`archived           = true`, 1),
-						Check: checks["after"],
+						Config:  config,
+						Destroy: true,
+					},
+					{
+						Config: dataConfig,
+						Check:  checks["after"],
+					},
+					{
+						// reimport repo without archive_on_destroy set to allow clean up
+						Config: reimportConfig,
 					},
 				},
 			})
@@ -1298,8 +1322,6 @@ func TestAccGithubRepositoryVisibility(t *testing.T) {
 	})
 
 	t.Run("creates repos with internal visibility", func(t *testing.T) {
-		t.Skip("organization used in automated tests does not support internal repositories")
-
 		config := fmt.Sprintf(`
 			resource "github_repository" "internal" {
 				name       = "tf-acc-test-visibility-internal-%s"

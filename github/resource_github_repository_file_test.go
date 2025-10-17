@@ -204,6 +204,39 @@ func TestAccGithubRepositoryFile(t *testing.T) {
 			}
 		`, randomID)
 
+		resetDefaultBranchConfig := fmt.Sprintf(`
+			resource "github_repository" "test" {
+				name                 = "tf-acc-test-%s"
+				auto_init            = true
+				vulnerability_alerts = true
+			}
+
+			resource "github_branch" "test" {
+				repository = github_repository.test.name
+				branch     = "test"
+			}
+
+			resource "github_branch_default" "default" {
+				repository = github_repository.test.name
+				branch     = "main"
+			}
+
+			resource "github_repository_file" "test" {
+				repository     = github_repository.test.name
+				branch         = github_branch_default.default.branch
+				file           = "test"
+				content        = "bar"
+				commit_message = "Managed by Terraform"
+				commit_author  = "Terraform User"
+				commit_email   = "terraform@example.com"
+			}
+
+			data "github_repository_file" "test" {
+				repository     = github_repository.test.name
+				file           = github_repository_file.test.file
+			}
+		`, randomID)
+
 		check := resource.ComposeTestCheckFunc(
 			resource.TestCheckResourceAttr(
 				"github_repository_file.test", "content",
@@ -242,6 +275,9 @@ func TestAccGithubRepositoryFile(t *testing.T) {
 					{
 						Config: config,
 						Check:  check,
+					},
+					{
+						Config: resetDefaultBranchConfig,
 					},
 				},
 			})

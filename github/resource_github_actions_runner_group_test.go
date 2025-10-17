@@ -58,6 +58,24 @@ func TestAccGithubActionsRunnerGroup(t *testing.T) {
 			}
 		`, randomID)
 
+		resetDefaultBranchConfig := fmt.Sprintf(`
+			resource "github_repository" "test" {
+			  name = "tf-acc-test-%s"
+			  vulnerability_alerts = false
+			  auto_init = true
+			}
+
+			resource "github_branch" "test" {
+			  repository = github_repository.test.name
+			  branch     = "test"
+			}
+
+			resource "github_branch_default" "default"{
+			  repository = github_repository.test.name
+			  branch     = "main"
+			}
+		`, randomID)
+
 		check := resource.ComposeTestCheckFunc(
 			resource.TestCheckResourceAttrSet(
 				"github_actions_runner_group.test", "name",
@@ -108,6 +126,9 @@ func TestAccGithubActionsRunnerGroup(t *testing.T) {
 					{
 						Config: config,
 						Check:  check,
+					},
+					{
+						Config: resetDefaultBranchConfig,
 					},
 				},
 			})

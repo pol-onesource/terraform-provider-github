@@ -55,7 +55,7 @@ func TestAccGithubBranch(t *testing.T) {
 						ImportState:   true,
 						ImportStateId: fmt.Sprintf("tf-acc-test-%s:nonsense", randomID),
 						ExpectError: regexp.MustCompile(
-							"Repository tf-acc-test-[a-z0-9]* does not have a branch named nonsense.",
+							"repository tf-acc-test-[a-z0-9]* does not have a branch named nonsense",
 						),
 					},
 				},
@@ -76,7 +76,7 @@ func TestAccGithubBranch(t *testing.T) {
 
 	})
 
-	t.Run("creates a branch named main directly and a repository with a gitignore_template", func(t *testing.T) {
+	t.Run("creates a branch named test directly and a repository with a gitignore_template", func(t *testing.T) {
 
 		config := fmt.Sprintf(`
 			resource "github_repository" "test" {
@@ -87,7 +87,7 @@ func TestAccGithubBranch(t *testing.T) {
 
 			resource "github_branch" "test" {
 			  repository = github_repository.test.id
-			  branch     = "main"
+			  branch     = "test"
 			}
 		`, randomID)
 
@@ -119,7 +119,7 @@ func TestAccGithubBranch(t *testing.T) {
 						ImportState:   true,
 						ImportStateId: fmt.Sprintf("tf-acc-test-%s:nonsense", randomID),
 						ExpectError: regexp.MustCompile(
-							"Repository tf-acc-test-[a-z0-9]* does not have a branch named nonsense.",
+							"repository tf-acc-test-[a-z0-9]* does not have a branch named nonsense",
 						),
 					},
 				},
@@ -188,7 +188,7 @@ func TestAccGithubBranch(t *testing.T) {
 						ImportState:   true,
 						ImportStateId: fmt.Sprintf("tf-acc-test-%s:nonsense:source", randomID),
 						ExpectError: regexp.MustCompile(
-							"Repository tf-acc-test-[a-z0-9]* does not have a branch named nonsense.",
+							"repository tf-acc-test-[a-z0-9]* does not have a branch named nonsense",
 						),
 					},
 				},

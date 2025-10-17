@@ -23,6 +23,13 @@ func TestAccGithubTeamMembers(t *testing.T) {
 	var membership github.Membership
 
 	t.Run("creates a team & members configured with defaults", func(t *testing.T) {
+		// FIXME: Currently, invited org members do not appear in the team members
+		// list until they accept the invitation, meaning the test will only pass if
+		// the collaborator is already in the org. Tests remove the collaborator
+		// from the org at the end of the test, meaning this test always requires
+		// manual setup to run again.
+		t.Skip("FIXME: This test requires the collaborator to be a member of the org before running")
+
 		testCase := func(t *testing.T, mode string) {
 			resource.Test(t, resource.TestCase{
 				PreCheck:     func() { skipUnlessMode(t, mode) },

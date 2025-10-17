@@ -20,9 +20,9 @@ data "github_ip_ranges" "test" {}
  * `actions` - An array of IP addresses in CIDR format specifying the addresses that incoming requests from GitHub actions will originate from.
  * `actions_ipv4` - A subset of the `actions` array that contains IP addresses in IPv4 CIDR format.
  * `actions_ipv6` - A subset of the `actions` array that contains IP addresses in IPv6 CIDR format.
- * `dependabot` - An array of IP addresses in CIDR format specifying the A records for dependabot.
- * `dependabot_ipv4` - A subset of the `dependabot` array that contains IP addresses in IPv4 CIDR format.
- * `dependabot_ipv6` - A subset of the `dependabot` array that contains IP addresses in IPv6 CIDR format.
+ * `dependabot` - An array of IP addresses in CIDR format specifying the A records for dependabot. Available only on GHES.
+ * `dependabot_ipv4` - A subset of the `dependabot` array that contains IP addresses in IPv4 CIDR format. Available only on GHES.
+ * `dependabot_ipv6` - A subset of the `dependabot` array that contains IP addresses in IPv6 CIDR format. Available only on GHES.
  * `hooks` - An Array of IP addresses in CIDR format specifying the addresses that incoming service hooks will originate from.
  * `hooks_ipv4` - A subset of the `hooks` array that contains IP addresses in IPv4 CIDR format.
  * `hooks_ipv6` - A subset of the `hooks` array that contains IP addresses in IPv6 CIDR format.

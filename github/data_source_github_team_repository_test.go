@@ -46,9 +46,8 @@ func TestAccGithubTeamRepositories(t *testing.T) {
 				Providers: testAccProviders,
 				Steps: []resource.TestStep{
 					{
-						Config:             config,
-						Check:              check,
-						ExpectNonEmptyPlan: true,
+						Config: config,
+						Check:  check,
 					},
 				},
 			})

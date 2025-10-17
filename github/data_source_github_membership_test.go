@@ -17,10 +17,10 @@ func TestAccGithubMembershipDataSource(t *testing.T) {
 				username = "%s"
 				organization = "%s"
 			}
-		`, testOwner, testOrganization)
+		`, testUser, testOrganization)
 
 		check := resource.ComposeTestCheckFunc(
-			resource.TestCheckResourceAttr("data.github_membership.test", "username", testOwner),
+			resource.TestCheckResourceAttr("data.github_membership.test", "username", testUser),
 			resource.TestCheckResourceAttrSet("data.github_membership.test", "role"),
 			resource.TestCheckResourceAttrSet("data.github_membership.test", "etag"),
 			resource.TestCheckResourceAttrSet("data.github_membership.test", "state"),
@@ -60,7 +60,7 @@ func TestAccGithubMembershipDataSource(t *testing.T) {
 				username = "%s"
 				organization = "%s"
 			}
-		`, "!"+testOwner, testOrganization)
+		`, "!"+testUser, testOrganization)
 
 		testCase := func(t *testing.T, mode string) {
 			resource.Test(t, resource.TestCase{

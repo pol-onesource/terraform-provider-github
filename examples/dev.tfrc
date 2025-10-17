@@ -1,6 +1,6 @@
 provider_installation {
   dev_overrides {
-    "integrations/github" = "~/go/bin/"
+    "pol-onesource/github" = "~/go/bin/"
   }
 
   direct {}

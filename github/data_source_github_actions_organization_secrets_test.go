@@ -2,11 +2,14 @@ package github
 
 import (
 	"fmt"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 )
 
 func TestAccGithubActionsOrganizationSecretsDataSource(t *testing.T) {
@@ -27,12 +30,41 @@ func TestAccGithubActionsOrganizationSecretsDataSource(t *testing.T) {
 			}
 		`
 
-		check := resource.ComposeTestCheckFunc(
-			resource.TestCheckResourceAttr("data.github_actions_organization_secrets.test", "secrets.#", "1"),
-			resource.TestCheckResourceAttr("data.github_actions_organization_secrets.test", "secrets.0.name", strings.ToUpper(fmt.Sprintf("ORG_SECRET_1_%s", randomID))),
-			resource.TestCheckResourceAttr("data.github_actions_organization_secrets.test", "secrets.0.visibility", "all"),
-			resource.TestCheckResourceAttrSet("data.github_actions_organization_secrets.test", "secrets.0.created_at"),
-			resource.TestCheckResourceAttrSet("data.github_actions_organization_secrets.test", "secrets.0.updated_at"),
+		expectedSecretCount := int64(-1)
+
+		initialCountCheck := func(state *terraform.State) error {
+			initialSecretCount, err := testAccGithubActionsOrganizationSecretsDataSourceGetSecretCount(state)
+			if err != nil {
+				return err
+			}
+
+			expectedSecretCount = initialSecretCount + 1
+
+			return nil
+		}
+
+		createdCheck := resource.ComposeTestCheckFunc(
+			func(state *terraform.State) error {
+				secretCount, err := testAccGithubActionsOrganizationSecretsDataSourceGetSecretCount(state)
+				if err != nil {
+					return err
+				}
+
+				if secretCount != expectedSecretCount {
+					return fmt.Errorf("expected %d secrets, got %d", expectedSecretCount, secretCount)
+				}
+
+				return nil
+			},
+			resource.TestMatchTypeSetElemNestedAttrs(
+				"data.github_actions_organization_secrets.test", "secrets.*",
+				map[string]*regexp.Regexp{
+					"name":       regexp.MustCompile(strings.ToUpper(fmt.Sprintf("^ORG_SECRET_1_%s$", randomID))),
+					"visibility": regexp.MustCompile("^all$"),
+					"created_at": regexp.MustCompile("^.+$"),
+					"updated_at": regexp.MustCompile("^.+$"),
+				},
+			),
 		)
 
 		testCase := func(t *testing.T, mode string) {
@@ -41,12 +73,16 @@ func TestAccGithubActionsOrganizationSecretsDataSource(t *testing.T) {
 				Providers: testAccProviders,
 				Steps: []resource.TestStep{
 					{
+						Config: config2,
+						Check:  initialCountCheck,
+					},
+					{
 						Config: config,
 						Check:  resource.ComposeTestCheckFunc(),
 					},
 					{
 						Config: config2,
-						Check:  check,
+						Check:  createdCheck,
 					},
 				},
 			})
@@ -56,4 +92,18 @@ func TestAccGithubActionsOrganizationSecretsDataSource(t *testing.T) {
 			testCase(t, organization)
 		})
 	})
+}
+
+func testAccGithubActionsOrganizationSecretsDataSourceGetSecretCount(state *terraform.State) (int64, error) {
+	secrets := state.RootModule().Resources["data.github_actions_organization_secrets.test"]
+	if secrets == nil {
+		return -1, fmt.Errorf("secrets data source not found")
+	}
+
+	secretCount, err := strconv.ParseInt(secrets.Primary.Attributes["secrets.#"], 10, 64)
+	if err != nil {
+		return -1, err
+	}
+
+	return secretCount, nil
 }

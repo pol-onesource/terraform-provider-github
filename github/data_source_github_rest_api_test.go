@@ -162,8 +162,8 @@ func TestAccGithubRestApiDataSource(t *testing.T) {
 
 	t.Run("fails for invalid endpoint", func(t *testing.T) {
 
-		// 4096 characters is the maximum length for a URL
-		var endpoint = strings.Repeat("x", 4096)
+		// max length seems to be around 8170 chars, going over to trigger 414
+		var endpoint = strings.Repeat("x", 8192)
 		config := fmt.Sprintf(`
 			data "github_rest_api" "test" {
 				endpoint = "/%v"

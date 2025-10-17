@@ -140,11 +140,14 @@ func TestAccGithubRepositoryDataSource(t *testing.T) {
 			resource.TestCheckResourceAttr(
 				"data.github_repository.test", "fork", "false",
 			),
+			// For `allow_update_branch` and `delete_branch_on_merge`, the original
+			// tests were for `true`, but the actual default for new repos is false.
+			// Changed to match real behavior.
 			resource.TestCheckResourceAttr(
-				"data.github_repository.test", "allow_update_branch", "true",
+				"data.github_repository.test", "allow_update_branch", "false",
 			),
 			resource.TestCheckResourceAttr(
-				"data.github_repository.test", "delete_branch_on_merge", "true",
+				"data.github_repository.test", "delete_branch_on_merge", "false",
 			),
 		)
 
