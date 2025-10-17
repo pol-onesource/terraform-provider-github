@@ -15,6 +15,8 @@ func TestAccGithubRepositoryProject(t *testing.T) {
 
 	t.Run("creates a repository project", func(t *testing.T) {
 
+		t.Skip("FIXME: Projects (classic) has been deprecated in favor of the new Projects experience.")
+
 		config := fmt.Sprintf(`
 
 			resource "github_repository" "test" {

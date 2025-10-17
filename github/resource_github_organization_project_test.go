@@ -13,6 +13,9 @@ import (
 )
 
 func TestAccGithubOrganizationProject_basic(t *testing.T) {
+
+	t.Skip("FIXME: Projects (classic) has been deprecated in favor of the new Projects experience.")
+
 	if err := testAccCheckOrganization(); err != nil {
 		t.Skipf("Skipping because %s.", err.Error())
 	}
