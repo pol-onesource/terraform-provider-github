@@ -7,7 +7,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
 )
 
-// TODO: this is failing
 func TestAccGithubUsersDataSource(t *testing.T) {
 
 	t.Run("queries multiple accounts", func(t *testing.T) {
@@ -16,14 +15,14 @@ func TestAccGithubUsersDataSource(t *testing.T) {
 			data "github_users" "test" {
 				usernames = ["%[1]s", "!%[1]s"]
 			}
-		`, testOwnerFunc())
+		`, testUser)
 
 		check := resource.ComposeAggregateTestCheckFunc(
 			resource.TestCheckResourceAttr("data.github_users.test", "logins.#", "1"),
-			resource.TestCheckResourceAttr("data.github_users.test", "logins.0", testOwnerFunc()),
+			resource.TestCheckResourceAttr("data.github_users.test", "logins.0", testUser),
 			resource.TestCheckResourceAttr("data.github_users.test", "node_ids.#", "1"),
 			resource.TestCheckResourceAttr("data.github_users.test", "unknown_logins.#", "1"),
-			resource.TestCheckResourceAttr("data.github_users.test", "unknown_logins.0", fmt.Sprintf("!%s", testOwnerFunc())),
+			resource.TestCheckResourceAttr("data.github_users.test", "unknown_logins.0", fmt.Sprintf("!%s", testUser)),
 		)
 
 		testCase := func(t *testing.T, mode string) {

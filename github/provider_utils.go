@@ -12,6 +12,7 @@ var isEnterprise = os.Getenv("ENTERPRISE_ACCOUNT")
 var testEnterprise = os.Getenv("ENTERPRISE_SLUG")
 var testOrganization = testOrganizationFunc()
 var testOwner = os.Getenv("GITHUB_OWNER")
+var testUser = os.Getenv("GITHUB_TEST_USER")
 var testToken = os.Getenv("GITHUB_TOKEN")
 var testBaseURLGHES = os.Getenv("GHES_BASE_URL")
 
