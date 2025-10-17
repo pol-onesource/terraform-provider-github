@@ -79,7 +79,7 @@ If a full debugger is desired, VSCode may be used. In order to do so,
 ```
 Setting a `processId` of 0 allows a dropdown to select the process of the provider.
 
-0. Add a sleep call (e.g. `time.Sleep(10 * time.Second)`) in the [`func providerConfigure(p *schema.Provider) schema.ConfigureFunc`](https://github.com/integrations/terraform-provider-github/blob/cec7e175c50bb091feecdc96ba117067c35ee351/github/provider.go#L274C1-L274C64) before the immediate `return` call. This will allow time to connect the debugger while the provider is initializing, before any critical logic happens.
+0. Add a sleep call (e.g. `time.Sleep(10 * time.Second)`) in the [`func providerConfigure(p *schema.Provider) schema.ConfigureFunc`](https://github.com/pol-onesource/terraform-provider-github/blob/cec7e175c50bb091feecdc96ba117067c35ee351/github/provider.go#L274C1-L274C64) before the immediate `return` call. This will allow time to connect the debugger while the provider is initializing, before any critical logic happens.
 
 0. Build the terraform provider with debug flags enabled and copy it to the appropriate bin folder with a command like `go build -gcflags="all=-N -l" -o ~/go/bin/`.
 
@@ -114,7 +114,7 @@ An example file is available in our `examples` directory and resembles:
 ```hcl
 provider_installation {
   dev_overrides {
-    "integrations/github" = "~/go/bin/"
+    "pol-onesource/github" = "~/go/bin/"
   }
 
   direct {}
@@ -129,7 +129,7 @@ When running examples, you should spot the following warning to confirm you are 
 Warning: Provider development overrides are in effect
 
 The following provider development overrides are set in the CLI configuration:
- - integrations/github in /Users/jcudit/go/bin
+ - pol-onesource/github in /Users/jcudit/go/bin
 ```
 
 ### Environment variable reference
