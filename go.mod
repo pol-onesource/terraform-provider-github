@@ -1,4 +1,4 @@
-module github.com/integrations/terraform-provider-github/v6
+module github.com/pol-onesource/terraform-provider-github/v6
 
 go 1.21
 
