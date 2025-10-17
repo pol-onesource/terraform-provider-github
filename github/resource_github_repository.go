@@ -256,6 +256,7 @@ func resourceGithubRepository() *schema.Resource {
 							Type:        schema.TypeList,
 							MaxItems:    1,
 							Optional:    true,
+							Computed:    true,
 							Description: "The source branch and directory for the rendered Pages site.",
 							Elem: &schema.Resource{
 								Schema: map[string]*schema.Schema{
